@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual Environment
+backend/.venv/
+backend/venv/
+.venv/
+venv/
+
+# SQLite database (auto-generated)
+backend/smarttable.db
+*.db
+
+# YOLO model weights (auto-downloaded)
+backend/yolo11n.pt
+*.pt
+
+# Environment files with secrets
+backend/.env
+
+# Uploaded CCTV videos (user data)
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Demo generated media
+backend/demo_media/*
+!backend/demo_media/.gitkeep
+
+# Node modules
+frontend/node_modules/
+node_modules/
+
+# Frontend build output
+frontend/dist/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
