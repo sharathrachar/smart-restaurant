@@ -20,15 +20,22 @@ import { useAuth } from '../context/AuthContext';
 import { useLiveData } from '../context/LiveDataContext';
 
 const NAV_ITEMS = [
-  { id: 'dashboard', label: 'Main Dashboard', icon: LayoutDashboard },
-  { id: 'floor-plan', label: 'Live Floor Plan', icon: Map },
-  { id: 'camera', label: 'AI Camera Monitoring', icon: Camera },
-  { id: 'alerts', label: 'Alerts & Notifications', icon: Bell, badgeKey: 'alerts' },
-  { id: 'queue', label: 'Queue Management', icon: Clock, badgeKey: 'queue' },
-  { id: 'staff', label: 'Staff Management', icon: Users },
-  { id: 'analytics', label: 'Analytics & Reports', icon: BarChart3 },
-  { id: 'settings', label: 'Settings', icon: Settings },
+  { id: 'dashboard', label: 'Main Dashboard', icon: LayoutDashboard, roles: ['admin', 'manager', 'waiter', 'cleaning'] },
+  { id: 'floor-plan', label: 'Live Floor Plan', icon: Map, roles: ['admin', 'manager', 'waiter', 'cleaning'] },
+  { id: 'camera', label: 'AI Camera Monitoring', icon: Camera, roles: ['admin', 'manager'] },
+  { id: 'alerts', label: 'Alerts & Notifications', icon: Bell, badgeKey: 'alerts', roles: ['admin', 'manager', 'waiter', 'cleaning'] },
+  { id: 'queue', label: 'Queue Management', icon: Clock, badgeKey: 'queue', roles: ['admin', 'manager', 'waiter'] },
+  { id: 'staff', label: 'Staff & Tasks', icon: Users, roles: ['admin', 'manager', 'waiter', 'cleaning'] },
+  { id: 'analytics', label: 'Analytics & Reports', icon: BarChart3, roles: ['admin', 'manager'] },
+  { id: 'settings', label: 'Settings', icon: Settings, roles: ['admin', 'manager'] },
 ];
+
+const ROLE_META = {
+  admin: { label: 'Admin', badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' },
+  manager: { label: 'Manager', badge: 'bg-sky-500/20 text-sky-300 border-sky-500/30' },
+  waiter: { label: 'Waiter', badge: 'bg-amber-500/20 text-amber-300 border-amber-500/30' },
+  cleaning: { label: 'Cleaning Staff', badge: 'bg-orange-500/20 text-orange-300 border-orange-500/30' },
+};
 
 export default function Layout({ currentPage, onNavigate, children }) {
   const { user, logout } = useAuth();
@@ -38,6 +45,20 @@ export default function Layout({ currentPage, onNavigate, children }) {
   const criticalCount = activeAlerts.filter((a) => a.severity === 'critical').length;
   const occupiedCount = tables.filter((t) => t.status === 'occupied').length;
   const availableCount = tables.filter((t) => t.status === 'available').length;
+  const roleKey = user?.role || 'waiter';
+  const roleInfo = ROLE_META[roleKey] || ROLE_META.waiter;
+  const visibleNavItems = NAV_ITEMS.filter((item) => item.roles.includes(roleKey));
+
+  const getNavLabel = (item) => {
+    if (item.id === 'dashboard') {
+      if (roleKey === 'waiter') return 'Waiter Dashboard';
+      if (roleKey === 'cleaning') return 'Cleaning Dashboard';
+    }
+    if (item.id === 'staff') {
+      return ['admin', 'manager'].includes(roleKey) ? 'Staff Management' : 'My Tasks';
+    }
+    return item.label;
+  };
 
   const getBadge = (key) => {
     if (key === 'alerts' && activeAlerts.length > 0) {
@@ -74,7 +95,7 @@ export default function Layout({ currentPage, onNavigate, children }) {
       </div>
 
       <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-        {NAV_ITEMS.map((item) => {
+        {visibleNavItems.map((item) => {
           const Icon = item.icon;
           const active = currentPage === item.id;
           return (
@@ -91,7 +112,7 @@ export default function Layout({ currentPage, onNavigate, children }) {
               }`}
             >
               <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-emerald-400' : 'text-slate-400'}`} />
-              <span className="truncate">{item.label}</span>
+              <span className="truncate">{getNavLabel(item)}</span>
               {getBadge(item.badgeKey)}
             </button>
           );
@@ -108,9 +129,11 @@ export default function Layout({ currentPage, onNavigate, children }) {
         </div>
 
         <div className="flex items-center justify-between gap-2 px-1">
-          <div className="min-w-0">
+          <div className="min-w-0 space-y-1">
             <div className="text-sm font-semibold text-white truncate">{user?.name}</div>
-            <div className="text-xs text-slate-400 capitalize">{user?.role}</div>
+            <span className={`inline-block px-2 py-0.5 rounded-md text-[10px] font-bold uppercase border ${roleInfo.badge}`}>
+              {roleInfo.label}
+            </span>
           </div>
           <button
             onClick={logout}
@@ -163,7 +186,7 @@ export default function Layout({ currentPage, onNavigate, children }) {
             </button>
             <div>
               <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
-                {currentNav?.label || 'SmartTable AI'}
+                {currentNav ? getNavLabel(currentNav) : 'SmartTable AI'}
               </h1>
               <p className="text-xs text-slate-500 hidden sm:block">
                 Real-time occupancy intelligence, waiter SLA tracking & demand forecasting

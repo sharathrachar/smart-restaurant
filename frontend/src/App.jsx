@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Layout from './components/Layout';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { LiveDataProvider } from './context/LiveDataContext';
@@ -12,9 +12,24 @@ import QueuePage from './pages/QueuePage';
 import SettingsPage from './pages/SettingsPage';
 import StaffPage from './pages/StaffPage';
 
+const PAGE_ROLES = {
+  dashboard: ['admin', 'manager', 'waiter', 'cleaning'],
+  'floor-plan': ['admin', 'manager', 'waiter', 'cleaning'],
+  camera: ['admin', 'manager'],
+  alerts: ['admin', 'manager', 'waiter', 'cleaning'],
+  queue: ['admin', 'manager', 'waiter'],
+  staff: ['admin', 'manager', 'waiter', 'cleaning'],
+  analytics: ['admin', 'manager'],
+  settings: ['admin', 'manager'],
+};
+
 function MainRouter() {
   const { user, loading } = useAuth();
   const [currentPage, setCurrentPage] = useState('dashboard');
+
+  useEffect(() => {
+    setCurrentPage('dashboard');
+  }, [user?.id]);
 
   if (loading) {
     return (
@@ -28,8 +43,11 @@ function MainRouter() {
     return <LoginPage />;
   }
 
+  const allowedRoles = PAGE_ROLES[currentPage] || ['admin', 'manager'];
+  const activePage = allowedRoles.includes(user.role) ? currentPage : 'dashboard';
+
   const renderPage = () => {
-    switch (currentPage) {
+    switch (activePage) {
       case 'dashboard':
         return <DashboardPage onNavigate={setCurrentPage} />;
       case 'floor-plan':
@@ -53,7 +71,7 @@ function MainRouter() {
 
   return (
     <LiveDataProvider>
-      <Layout currentPage={currentPage} onNavigate={setCurrentPage}>
+      <Layout currentPage={activePage} onNavigate={setCurrentPage}>
         {renderPage()}
       </Layout>
     </LiveDataProvider>

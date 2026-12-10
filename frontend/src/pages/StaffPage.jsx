@@ -7,7 +7,8 @@ import { apiRequest } from '../services/api';
 export default function StaffPage() {
   const { user } = useAuth();
   const { staff, tasks, tables, refreshStaff, refreshTasks, showToast } = useLiveData();
-  const [taskScope, setTaskScope] = useState('all');
+  const isManagerial = ['admin', 'manager'].includes(user?.role);
+  const [taskScope, setTaskScope] = useState(isManagerial ? 'all' : 'mine');
   const [showStaffModal, setShowStaffModal] = useState(false);
   const [showTaskModal, setShowTaskModal] = useState(false);
 
@@ -115,13 +116,15 @@ export default function StaffPage() {
               >
                 My Tasks
               </button>
-              <button
-                onClick={() => setShowTaskModal(true)}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                Assign Task
-              </button>
+              {isManagerial && (
+                <button
+                  onClick={() => setShowTaskModal(true)}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Assign Task
+                </button>
+              )}
             </div>
           </div>
 
