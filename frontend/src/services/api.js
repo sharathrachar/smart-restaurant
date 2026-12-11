@@ -1,4 +1,5 @@
 const TOKEN_KEY = 'smarttable_token';
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 
 export function getToken() {
   return localStorage.getItem(TOKEN_KEY);
@@ -21,7 +22,8 @@ export async function apiRequest(path, options = {}) {
     ...(options.headers || {}),
   };
 
-  const res = await fetch(path, {
+  const url = path.startsWith('http') ? path : `${API_BASE}${path}`;
+  const res = await fetch(url, {
     ...options,
     headers,
   });
@@ -46,6 +48,10 @@ export async function apiRequest(path, options = {}) {
 }
 
 export function buildWsUrl() {
+  if (API_BASE) {
+    const wsBase = API_BASE.replace(/^https:/, 'wss:').replace(/^http:/, 'ws:');
+    return `${wsBase}/ws/live`;
+  }
   const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
   return `${protocol}//${window.location.host}/ws/live`;
 }
