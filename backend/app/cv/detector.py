@@ -1,5 +1,6 @@
 import base64
 from datetime import datetime, timezone
+import importlib.util
 import logging
 import math
 from pathlib import Path
@@ -16,12 +17,8 @@ except Exception:
     np = None  # type: ignore
     OPENCV_AVAILABLE = False
 
-try:
-    from ultralytics import YOLO
-    ULTRALYTICS_AVAILABLE = True
-except Exception:
-    YOLO = None  # type: ignore
-    ULTRALYTICS_AVAILABLE = False
+YOLO = None  # type: ignore
+ULTRALYTICS_AVAILABLE = importlib.util.find_spec("ultralytics") is not None
 
 from app.config import settings
 from app.database import SessionLocal
@@ -78,7 +75,9 @@ class CameraMonitorEngine:
             self.status_note = "Ultralytics not installed; using OpenCV fallback."
             return False
         try:
-            self.yolo_model = YOLO(settings.YOLO_MODEL_PATH)
+            from ultralytics import YOLO as UltralyticsYOLO
+
+            self.yolo_model = UltralyticsYOLO(settings.YOLO_MODEL_PATH)
             self.yolo_loaded = True
             return True
         except Exception as exc:
