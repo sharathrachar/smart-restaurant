@@ -2,7 +2,6 @@ import asyncio
 from contextlib import asynccontextmanager, suppress
 import logging
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
-from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.cv import camera_engine
 from app.database import ACTIVE_DB_BACKEND, Base, SessionLocal, engine
@@ -15,7 +14,7 @@ from app.services.table_engine import (
     serialize_table,
 )
 from app.services.ws_manager import ws_manager
-
+from fastapi.middleware.cors import CORSMiddleware
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 logger = logging.getLogger("smarttable.main")
 
@@ -71,15 +70,16 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
+    
     title="SmartTable AI API",
     version="1.0.0",
     description="AI-Powered Smart Restaurant Table Management System",
     lifespan=lifespan,
 )
-
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.cors_origins_list,
+    allow_origins=[*settings.cors_origins_list,"https://smart-restaurant-frontend-eta.vercel.app"
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
